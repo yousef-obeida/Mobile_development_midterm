@@ -1,116 +1,87 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:introduction_screen/introduction_screen.dart';
-import 'package:easy_localization/easy_localization.dart';
 
 import 'login_page.dart';
 
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({super.key});
 
+  void _openLogin(BuildContext context) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+    );
+  }
+
+  // The 3 pages have the same design, only the text and picture change.
+  PageViewModel _buildPage(
+    BuildContext context, {
+    required String title,
+    required String body,
+    required String image,
+  }) {
+    final colors = Theme.of(context).colorScheme;
+
+    return PageViewModel(
+      title: title,
+      body: body,
+      image: Center(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(32),
+          child: Image.asset(image, width: 250, height: 260, fit: BoxFit.cover),
+        ),
+      ),
+      decoration: PageDecoration(
+        titleTextStyle: TextStyle(
+          fontSize: 25,
+          fontWeight: FontWeight.w800,
+          color: colors.onSurface,
+        ),
+        bodyTextStyle: TextStyle(
+          fontSize: 15,
+          height: 1.5,
+          color: colors.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final pages = [
-      PageViewModel(
-        title: 'onboard1_title'.tr(),
-        body: 'onboard1_body'.tr(),
-        image: Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(32),
-            child: Image.asset(
-              'assets/images/medkit.jpg',
-              width: 250,
-              height: 260,
-              fit: BoxFit.cover,
-            ),
-          ),
-        ),
-        decoration: const PageDecoration(
-          titleTextStyle: TextStyle(
-            fontSize: 25,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF263B31),
-          ),
-          bodyTextStyle: TextStyle(
-            fontSize: 15,
-            height: 1.5,
-            color: Color(0xFF738077),
-          ),
-        ),
-      ),
-      PageViewModel(
-        title: 'onboard2_title'.tr(),
-        body: 'onboard2_body'.tr(),
-        image: Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(32),
-            child: Image.asset(
-              'assets/images/cream.jpg',
-              width: 250,
-              height: 260,
-              fit: BoxFit.cover,
-            ),
-          ),
-        ),
-        decoration: const PageDecoration(
-          titleTextStyle: TextStyle(
-            fontSize: 25,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF263B31),
-          ),
-          bodyTextStyle: TextStyle(
-            fontSize: 15,
-            height: 1.5,
-            color: Color(0xFF738077),
-          ),
-        ),
-      ),
-      PageViewModel(
-        title: 'onboard3_title'.tr(),
-        body: 'onboard3_body'.tr(),
-        image: Center(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(32),
-            child: Image.asset(
-              'assets/images/tablets.jpg',
-              width: 250,
-              height: 260,
-              fit: BoxFit.cover,
-            ),
-          ),
-        ),
-        decoration: const PageDecoration(
-          titleTextStyle: TextStyle(
-            fontSize: 25,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF263B31),
-          ),
-          bodyTextStyle: TextStyle(
-            fontSize: 15,
-            height: 1.5,
-            color: Color(0xFF738077),
-          ),
-        ),
-      ),
-    ];
-
     return IntroductionScreen(
-      pages: pages,
-      onDone: () => Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginPage()),
-      ),
-      onSkip: () => Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginPage()),
-      ),
+      pages: [
+        _buildPage(
+          context,
+          title: context.tr('onboard1_title'),
+          body: context.tr('onboard1_body'),
+          image: 'assets/images/medkit.jpg',
+        ),
+        _buildPage(
+          context,
+          title: context.tr('onboard2_title'),
+          body: context.tr('onboard2_body'),
+          image: 'assets/images/cream.jpg',
+        ),
+        _buildPage(
+          context,
+          title: context.tr('onboard3_title'),
+          body: context.tr('onboard3_body'),
+          image: 'assets/images/tablets.jpg',
+        ),
+      ],
+      onDone: () => _openLogin(context),
+      onSkip: () => _openLogin(context),
       showSkipButton: true,
-      skip: Text('skip'.tr()),
-      next: Text('next'.tr()),
+      skip: Text(context.tr('skip')),
+      next: Text(context.tr('next')),
       done: Text(
-        'done'.tr(),
+        context.tr('done'),
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
-      dotsDecorator: const DotsDecorator(activeColor: Color(0xFF315C4C)),
+      dotsDecorator: DotsDecorator(
+        activeColor: Theme.of(context).colorScheme.primary,
+      ),
     );
   }
 }

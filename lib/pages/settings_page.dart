@@ -1,105 +1,65 @@
-import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../main.dart';
+import '../providers/settings_provider.dart';
+import '../providers/user_provider.dart';
+import '../widgets/settings_tile.dart';
+import 'login_page.dart';
 
-class SettingsPage extends StatefulWidget {
+class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
-  @override
-  State<SettingsPage> createState() => _SettingsPageState();
-}
+  Future<void> _logOut(BuildContext context) async {
+    await context.read<UserProvider>().logOut();
+    if (!context.mounted) return;
 
-class _SettingsPageState extends State<SettingsPage> {
+    // Remove all the pages, so Back doesn't return to Home.
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final appState = MyApp.of(context);
-    final isDark = appState?.isDark ?? false;
-    final isArabic = context.locale.languageCode == 'ar';
-    final colors = Theme.of(context).colorScheme;
+    final settings = context.watch<SettingsProvider>();
+    final user = context.watch<UserProvider>().user;
 
     return Scaffold(
-      appBar: AppBar(title: Text('settings'.tr()), centerTitle: true),
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-        child: Column(
-          children: [
-            const SizedBox(height: 20),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text(
-                'settings'.tr().toUpperCase(),
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
+      appBar: AppBar(title: Text(context.tr('settings')), centerTitle: true),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          if (user != null)
+            SettingsTile(
+              icon: Icons.person_outline,
+              title: user.displayName ?? context.tr('name'),
+              subtitle: user.email,
             ),
-            const SizedBox(height: 14),
-            Container(
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: ListTile(
-                leading: Icon(Icons.dark_mode_outlined, color: colors.primary),
-                title: Text(
-                  'dark_mode'.tr(),
-                  style: TextStyle(color: colors.onSurface),
-                ),
-                trailing: Switch(
-                  value: isDark,
-                  activeThumbColor: colors.primary,
-                  onChanged: (value) {
-                    appState?.toggleTheme(value);
-                  },
-                ),
-              ),
+          SettingsTile(
+            icon: Icons.language_outlined,
+            title: context.tr('language'),
+            trailing: FilledButton(
+              onPressed: () => settings.changeLanguage(context),
+              child: Text(settings.isArabic ? 'EN' : 'ع'),
             ),
-            const SizedBox(height: 12),
-            Container(
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: ListTile(
-                leading: Icon(Icons.language_outlined, color: colors.primary),
-                title: Text(
-                  'language'.tr(),
-                  style: TextStyle(color: colors.onSurface),
-                ),
-                trailing: GestureDetector(
-                  onTap: () {
-                    final newLocale = isArabic
-                        ? const Locale('en')
-                        : const Locale('ar');
-                    context.setLocale(newLocale);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.primary,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      isArabic ? 'EN' : String.fromCharCode(0x0639),
-                      style: TextStyle(
-                        color: colors.onPrimary,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+          ),
+          SettingsTile(
+            icon: Icons.dark_mode_outlined,
+            title: context.tr('dark_mode'),
+            trailing: Switch(
+              value: settings.isDark,
+              onChanged: settings.changeTheme,
             ),
-          ],
-        ),
+          ),
+          SettingsTile(
+            icon: Icons.logout,
+            title: context.tr('log_out'),
+            onTap: () => _logOut(context),
+          ),
+        ],
       ),
     );
   }

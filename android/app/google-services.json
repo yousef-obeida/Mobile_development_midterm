@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1073807315249",
+    "project_id": "carepoint-pharmacy-2026",
+    "storage_bucket": "carepoint-pharmacy-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1073807315249:android:a999366df92bd7841be010",
+        "android_client_info": {
+          "package_name": "com.example.mobile_midterm"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1073807315249-m9ke06bbgr1uq4iov3a4cs835jvg643p.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.mobile_midterm",
+            "certificate_hash": "ce8efecd5142d49d9535425df4f46e040c8ab691"
+          }
+        },
+        {
+          "client_id": "1073807315249-qdpnujpce3aiqu86i6404pss5lu39kfk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDuxbIQmJaeZ0qrnaoUkxLOQtyLiwRUrL8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1073807315249-qdpnujpce3aiqu86i6404pss5lu39kfk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

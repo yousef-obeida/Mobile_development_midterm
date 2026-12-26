@@ -1,88 +1,78 @@
-import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:provider/provider.dart';
 
+import 'firebase_options.dart';
 import 'pages/splash_page.dart';
+import 'providers/cart_provider.dart';
+import 'providers/products_provider.dart';
+import 'providers/settings_provider.dart';
+import 'providers/user_provider.dart';
+import 'widgets/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // In the browser, Firebase opens the Google window itself.
+  if (!kIsWeb) await GoogleSignIn.instance.initialize();
+
   runApp(
     EasyLocalization(
       supportedLocales: const [Locale('en'), Locale('ar')],
       path: 'assets/lang',
       fallbackLocale: const Locale('en'),
-      child: const MyApp(),
+      child: const AppProviders(child: MyApp()),
     ),
   );
 }
 
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+// Creates the providers above the app, so every page can use them.
+class AppProviders extends StatelessWidget {
+  final Widget child;
 
-  static _MyAppState? of(BuildContext context) =>
-      context.findAncestorStateOfType<_MyAppState>();
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  ThemeMode _themeMode = ThemeMode.light;
-
-  void toggleTheme(bool isDark) {
-    setState(() {
-      _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
-    });
-  }
-
-  bool get isDark => _themeMode == ThemeMode.dark;
+  const AppProviders({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
+    // The language that easy_localization saved last time.
+    final savedLocale = context.locale;
+
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => UserProvider()),
+        // ..loadProducts() starts the GET request when Home first opens.
+        ChangeNotifierProvider(
+          create: (_) => ProductsProvider()..loadProducts(),
+        ),
+        ChangeNotifierProvider(create: (_) => CartProvider()),
+        ChangeNotifierProvider(create: (_) => SettingsProvider(savedLocale)),
+      ],
+      child: child,
+    );
+  }
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // When the theme or the language changes, the whole app rebuilds.
+    final settings = context.watch<SettingsProvider>();
+
     return MaterialApp(
       title: 'CarePoint',
       debugShowCheckedModeBanner: false,
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
-      locale: context.locale,
-      themeMode: _themeMode,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF315C4C),
-          surface: const Color(0xFFFAF8F3),
-        ),
-        scaffoldBackgroundColor: const Color(0xFFFAF8F3),
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFFAF8F3),
-          surfaceTintColor: Colors.transparent,
-          elevation: 0,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: const Color(0xFFF1EFE8),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: Color(0xFF315C4C), width: 1.5),
-          ),
-        ),
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF84AE92),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-        appBarTheme: const AppBarTheme(surfaceTintColor: Colors.transparent),
-      ),
+      locale: settings.locale,
+      themeMode: settings.isDark ? ThemeMode.dark : ThemeMode.light,
+      theme: lightTheme,
+      darkTheme: darkTheme,
       home: const SplashPage(),
     );
   }

@@ -1,15 +1,79 @@
-import 'package:flutter/material.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import 'home_page.dart';
-import '../widgets/custom_text_field.dart';
+import '../providers/user_provider.dart';
+import '../widgets/app_logo.dart';
 import '../widgets/custom_button.dart';
+import '../widgets/custom_text_field.dart';
+import '../widgets/error_snack_bar.dart';
+import '../widgets/google_button.dart';
+import 'home_page.dart';
 
-class SignupPage extends StatelessWidget {
+// StatefulWidget only because the controllers must be disposed.
+class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
 
   @override
+  State<SignupPage> createState() => _SignupPageState();
+}
+
+class _SignupPageState extends State<SignupPage> {
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _confirmPassword = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    _password.dispose();
+    _confirmPassword.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signUp() async {
+    final error = await context.read<UserProvider>().signUp(
+      name: _name.text.trim(),
+      email: _email.text.trim(),
+      password: _password.text,
+      confirmPassword: _confirmPassword.text,
+    );
+    if (!mounted) return;
+
+    if (error != null) {
+      showErrorSnackBar(context, error);
+      return;
+    }
+    // Remove Login and Sign up, so Back doesn't return to them.
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const HomePage()),
+      (route) => false,
+    );
+  }
+
+  Future<void> _signUpWithGoogle() async {
+    final error = await context.read<UserProvider>().loginWithGoogle();
+    if (!mounted) return;
+
+    if (error != null) {
+      showErrorSnackBar(context, error);
+      return;
+    }
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const HomePage()),
+      (route) => false,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<UserProvider>().isLoading;
+    final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -17,98 +81,65 @@ class SignupPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF315C4C),
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: const Icon(
-                      Icons.local_pharmacy_rounded,
-                      size: 22,
-                      color: Color(0xFFF2C078),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  const Text(
-                    'CarePoint',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 18,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 26),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(24),
-                child: SizedBox(
-                  height: 135,
-                  width: double.infinity,
-                  child: Image.asset(
-                    'assets/images/cream.jpg',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
+              const AppLogo(),
               const SizedBox(height: 24),
               Text(
-                'create_account'.tr(),
+                context.tr('create_account'),
                 style: const TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
-                  letterSpacing: -0.8,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
-                'join_us'.tr(),
-                style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                context.tr('join_us'),
+                style: TextStyle(fontSize: 16, color: colors.onSurfaceVariant),
               ),
-              const SizedBox(height: 40),
-              CustomTextField(label: 'name'.tr(), icon: Icons.person_outline),
-              const SizedBox(height: 16),
-              CustomTextField(label: 'email'.tr(), icon: Icons.email_outlined),
+              const SizedBox(height: 24),
+              CustomTextField(
+                controller: _name,
+                label: context.tr('name'),
+                icon: Icons.person_outline,
+              ),
               const SizedBox(height: 16),
               CustomTextField(
-                label: 'password'.tr(),
+                controller: _email,
+                label: context.tr('email'),
+                icon: Icons.email_outlined,
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 16),
+              CustomTextField(
+                controller: _password,
+                label: context.tr('password'),
                 icon: Icons.lock_outline,
                 isPassword: true,
               ),
               const SizedBox(height: 16),
               CustomTextField(
-                label: 'confirm_password'.tr(),
+                controller: _confirmPassword,
+                label: context.tr('confirm_password'),
                 icon: Icons.lock_outline,
                 isPassword: true,
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
               CustomButton(
-                label: 'sign_up'.tr(),
-                onTap: () => Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HomePage()),
-                ),
+                label: context.tr('sign_up'),
+                isLoading: isLoading,
+                onTap: _signUp,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              Center(child: Text(context.tr('or'))),
+              const SizedBox(height: 12),
+              GoogleButton(onTap: isLoading ? null : _signUpWithGoogle),
+              const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('have_account'.tr()),
-                  const SizedBox(width: 4),
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Text(
-                      'login'.tr(),
-                      style: const TextStyle(
-                        color: Color(0xFF315C4C),
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                  Text(context.tr('have_account')),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(context.tr('login')),
                   ),
                 ],
               ),

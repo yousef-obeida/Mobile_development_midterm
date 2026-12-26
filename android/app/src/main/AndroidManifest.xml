@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Needed for Firebase and the API in the release app. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="mobile_midterm"
+        android:label="CarePoint"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
